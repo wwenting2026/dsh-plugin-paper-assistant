@@ -9,20 +9,11 @@
     "./cordis.patch.yml": "./cordis.patch.yml"
   },
   "files": [
-    "harness.mjs",
-    "cordis.patch.yml",
-    "requirements.txt",
-    "app.py",
-    "model_client.py",
-    "pdf_parser.py",
-    "prompts.py",
-    "rag.py",
-    "reading.py",
-    "plugin.py"
+    "harness.mjs", "cordis.patch.yml", "requirements.txt",
+    "app.py", "model_client.py", "pdf_parser.py",
+    "prompts.py", "rag.py", "reading.py", "plugin.py"
   ],
   "dsh": {
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    }
+    "bundle": { "patch": "./cordis.patch.yml" }
   }
 }
