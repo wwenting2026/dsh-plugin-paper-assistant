@@ -1,12 +1,31 @@
 {
   "name": "dsh-plugin-paper-assistant",
-  "version": "1.0.1",
+  "version": "1.0.2",
+  "description": "文献助手，支持 PDF 速读、问答、笔记与综述生成",
   "type": "module",
-  "main": "./index.js",
+  "main": "./harness.mjs",
+  "exports": {
+    ".": "./harness.mjs",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
   "files": [
-    "index.js", "cordis.patch.yml", "requirements.txt",
-    "app.py", "model_client.py", "pdf_parser.py",
-    "prompts.py", "rag.py", "reading.py", "plugin.py"
+    "harness.mjs",
+    "cordis.patch.yml",
+    "app.py",
+    "model_client.py",
+    "pdf_parser.py",
+    "prompts.py",
+    "rag.py",
+    "reading.py",
+    "plugin.py",
+    "requirements.txt",
+    "manifest.json",
+    "README.md"
   ],
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
 }
