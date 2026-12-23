@@ -1,38 +1,91 @@
 # 文献助手
 
-本地单用户版，推荐 Python 3.12。将 `.env.example` 复制为 `.env`，配置 DEEPSEEK_API_KEY。Windows 可双击 start.bat。命令行方式如下。
+在本机阅读 PDF，生成五段式速读卡片、跨篇问答、阅读笔记和综述草稿。支持 DeepSeek 和 OpenAI。
+
+**当前版本 1.0.3** 支持独立运行，也可以由 DeepSeek Harness（DSH）启动。两种方式都在浏览器中打开 [文献助手](http://127.0.0.1:8501)。目前还不能在 DSH 对话框里直接调用这四项功能。
+
+## 功能
+
+| 功能 | 使用方式 |
+| --- | --- |
+| 文献速读 | 按研究问题、方法、核心数据、结论和局限整理卡片，可并排对比多篇论文。 |
+| 文献问答 | 选择 1 至 12 篇论文提问，展开原文摘录，核对文献名和 PDF 页码。 |
+| 阅读笔记 | 在提取的原文中划选句子，生成分类和可编辑批注，导出 Markdown。 |
+| 综述草稿 | 选择 2 至 12 篇论文并输入主题，核对引用后下载草稿。 |
+
+## Windows 快速开始
+
+准备 Python 3.12。下载并解压仓库，或使用 Git 克隆。打开同时包含 `package.json`、`harness.mjs` 和 `app.py` 的目录，在该目录中启动 PowerShell。
+
+### 1. 安装 Python 依赖
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-# 编辑 .env 后启动
+```
+
+### 2. 配置模型
+
+在项目目录中创建纯文本文件 `.env`，确认文件名没有附加 `.txt`。已有配置时只编辑所需字段。
+
+```dotenv
+MODEL_PROVIDER=deepseek
+DEEPSEEK_API_KEY=请替换为自己的密钥
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+DEEPSEEK_MODEL=deepseek-flash
+API_TIMEOUT=90
+```
+
+使用 OpenAI 时，将 `MODEL_PROVIDER` 改为 `openai`，并填写 `OPENAI_API_KEY`。可选填 `OPENAI_MODEL` 和 `OPENAI_BASE_URL`。系统环境变量优先于同名文件配置，通用 `BASE_URL` 会覆盖供应商地址。只使用可信服务，修改配置后重启应用。
+
+**不要上传或提交 `.env`。** 使用 Git 时请确认已将 `.env` 和 `.venv/` 加入忽略列表。
+
+### 3. 选择一种启动方式
+
+**独立运行**　双击 `start.bat`，或执行以下命令。
+
+```powershell
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-打开 http://127.0.0.1:8501 。切换 OpenAI 时设置 MODEL_PROVIDER=openai 和 OPENAI_API_KEY。可分别设置两家的模型和 BASE_URL，通用 BASE_URL 的优先级最高，只应配置可信的兼容服务。修改后重启。密钥只保存在本地，环境变量优先。
+**通过 DeepSeek Harness 启动**　先关闭手动启动的 Streamlit，避免占用同一个端口。已安装 DSH 命令行时，可在项目根目录使用本地目录安装。
 
-## 目录
+```powershell
+dsh plugin --profile desktop add .
+```
 
-|文件|用途|
-|---|---|
-|app.py|Streamlit 入口、卡片对比、问答、划选与导出|
-|model_client.py|模型切换、超时、错误与 JSON 校验|
-|pdf_parser.py|PyMuPDF 逐页解析及可选 Marker|
-|prompts.py|五段式、合并、问答、笔记和综述提示词|
-|reading.py|长文分批、笔记与 Markdown|
-|rag.py|FastEmbed、Chroma、证据核验|
-|manifest.json、plugin.py|项目自定义清单与 Python 函数入口|
-|harness.mjs、cordis.yml|DeepSeek Harness 本机启动适配|
-|test_assistant.py|离线测试|
+如果从 DSH 插件管理器安装 Git 仓库，可填写以下地址。
 
-## 使用
+```text
+https://github.com/wwenting2026/dsh-plugin-paper-assistant
+```
 
-1. 在侧栏选择文件后点击导入。每篇最大 50 MB、600 页，同名文件会替换旧版。默认 PyMuPDF，全文无文字时尝试 Marker。双栏、混合扫描件或顺序错误请切到 marker 重新导入。需先另装 `python -m pip install "marker-pdf>=1,<2"`，模型下载和逐页处理较耗资源。未安装时文字版 PDF 可正常用。
-2. 速读会将整篇分批发送给模型并合并，长文会产生多次计费调用。表格、公式和 OCR 的提取结果需复核，未报告项保留为“未报告”。
-3. 问答选 1 至 12 篇，首次使用 FastEmbed 需联网下载多语言模型。向量在本机生成，发送问题、最近两条同组问题和检索片段给模型。回答引用使用 PDF 物理页码，与印刷页码可能不同。程序核对摘录是否存在，无法判断论断是否符合原意。证据不足时可能拒答。检索只覆盖部分段落。
-4. 阅读笔记中在提取的文本上划选，会自动发给模型生成分类和可编辑批注。也可粘贴本页原句。笔记按会话汇总，关闭或刷新前请下载 Markdown。勿上传无权发送给模型服务的材料。
-5. 综述选 2 至 12 篇并输入主题，核对摘录后下载草稿。建议人工复核引用和研究间差异。会话重置后界面数据丢失，内存索引可能保留至进程退出。
+Git 安装的副本不包含本地虚拟环境或密钥。请在启动 DSH 前配置其进程可读取的环境变量。将 `PAPER_PYTHON` 设为第 1 步创建的 Python 解释器绝对路径，并配置 `DEEPSEEK_API_KEY`。可在原项目目录执行以下命令查看解释器路径。
+
+```powershell
+(Resolve-Path .\.venv\Scripts\python.exe).Path
+```
+
+完全退出并重新打开 DSH，启用插件后访问 <http://127.0.0.1:8501>。首次使用时，建议先导入一篇可公开分享的文字版 PDF，点击“生成五段式卡片”。
+
+## 常见问题
+
+| 现象 | 检查方法 |
+| --- | --- |
+| 提示“这个包没有声明组合包” | 查看实际安装版本的 [package.json](./package.json)，确认根目录有 `dsh.bundle.patch` 指向的 [cordis.patch.yml](./cordis.patch.yml)。如果安装了旧提交，先对照 Git 提交号，再更新插件。 |
+| 提示创建虚拟环境或设置 PAPER_PYTHON | 检查解释器路径是否指向已安装项目依赖的 Python 可执行文件。 |
+| 页面打不开 | 确认插件已启用，且没有其他服务占用 8501 端口。 |
+| 扫描件或双栏 PDF 提取异常 | 在虚拟环境中另装 `marker-pdf`，切换到 marker 模式后重新导入。模型下载和逐页识别需要额外时间与内存。 |
+
+## 数据与引用
+
+- 每篇 PDF 最多 50 MB、600 页。同名文件会替换旧版。笔记保存在当前会话中，刷新或关闭页面前请先导出。
+- 向量在本机生成，首次检索需联网下载 FastEmbed 模型。速读会分批发送全文，问答和综述会发送问题及检索片段，划选笔记会发送所选文字。请确认有权向模型服务提供这些内容，调用可能产生费用。
+- 引用按 PDF 物理页码从 1 开始计数，可能与印刷页码不同。程序会核对摘录是否存在，仍需人工判断摘录能否支持结论。
+
+## 开发与测试
+
+DSH 通过 [组合包声明](./package.json) 和 [配置补丁](./cordis.patch.yml) 加载 [harness.mjs](./harness.mjs)。入口使用 `apply(ctx)` 管理 Streamlit 的启动与关闭。详见 [DSH 组合包规范](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)。
 
 ## Python 调用
 
@@ -50,9 +103,3 @@ if "note" in result:
 ```
 
 失败返回 error。重复检索可以传入同一个 rag.Index 实例。运行 `.\.venv\Scripts\python.exe -m unittest -v`，测试用本地向量替身与模拟模型，无 API 费用。
-
-## DeepSeek Harness
-
-按 [官方开发示例](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/index.zh.md) 使用 Cordis 的 apply(ctx)。manifest.json 记录本项目的 Python 调用约定。Harness 适配器负责启动和关闭独立的 Streamlit 页面，未注册聊天工具。
-
-安装 Python 依赖后，将 cordis.yml 中的 name 改为本机 harness.mjs 绝对路径，使用正斜杠。在已配置的 Harness 源码根目录运行 `pnpm dsh web --patch "C:/Users/wwent/Desktop/文献插件/cordis.yml"`，移动目录时同步调整命令。打开 8501 端口的本机页面，避免与手动启动的实例同时运行。可用 PAPER_PYTHON 指定解释器绝对路径。
