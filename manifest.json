@@ -1,0 +1,9 @@
+{
+  "name": "literature-assistant",
+  "display_name": "文献助手",
+  "version": "1.0.0",
+  "entrypoint": "plugin:main",
+  "harness": "./harness.mjs",
+  "ui": "app.py",
+  "actions": ["read", "ask", "note", "review", "export"]
+}

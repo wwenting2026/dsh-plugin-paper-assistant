@@ -1,0 +1,19 @@
+{
+  "name": "dsh-plugin-paper-assistant",
+  "version": "1.0.3",
+  "type": "module",
+  "main": "./harness.mjs",
+  "exports": {
+    ".": "./harness.mjs",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "harness.mjs", "cordis.patch.yml", "requirements.txt",
+    "app.py", "model_client.py", "pdf_parser.py",
+    "prompts.py", "rag.py", "reading.py", "plugin.py"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" }
+  }
+}
